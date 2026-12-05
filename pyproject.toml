@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qbench"
+version = "0.1.0"
+description = "Small benchmark suite with exact reference values for scoring error mitigation on simulators and IBM QPUs."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [{name = "Entropy"}]
+dependencies = ["numpy>=1.24", "qiskit>=1.0", "noisekit @ git+https://github.com/entropyquantum-cpu/noisekit@v0.2.0"]
+
+[project.optional-dependencies]
+sim = ["qiskit-aer>=0.13"]
+fake = ["qiskit-aer>=0.13", "qiskit-ibm-runtime>=0.20"]
+test = ["pytest>=7", "qiskit-aer>=0.13"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
