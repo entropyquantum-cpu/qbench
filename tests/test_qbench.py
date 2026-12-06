@@ -87,3 +87,11 @@ def test_evaluate_checks_length():
     p = plan_job(ghz(3))
     with pytest.raises(ValueError):
         evaluate(p, [{"000": 1}])
+
+
+def test_plan_qasm_parses_strictly():
+    # tfim and mirror contain arbitrary rotations; the exporter must emit qelib1-only QASM
+    from qiskit import qasm2
+    for b in default_suite(4):
+        for text in plan_job(b, scales=(1, 3)).qasm():
+            qasm2.loads(text)

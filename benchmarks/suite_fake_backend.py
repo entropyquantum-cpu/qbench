@@ -14,7 +14,6 @@ import numpy as np
 from qiskit import transpile
 from qiskit_aer import AerSimulator
 
-from noisekit.noise import fake_backend
 from qbench import default_suite, evaluate, plan_job
 
 
@@ -36,7 +35,8 @@ def run_fixed(circuits, backend, layout, shots, seed):
 
 
 def main(backend_name="FakeKingston", shots=4096, seed=5):
-    be = fake_backend(backend_name)
+    from qiskit_ibm_runtime import fake_provider
+    be = getattr(fake_provider, backend_name)()
     out = []
     for b in default_suite(6):
         for cal in ("plain", "pinned"):

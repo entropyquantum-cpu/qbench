@@ -12,10 +12,9 @@ from typing import Dict, List, Mapping, Sequence, Tuple
 import numpy as np
 from qiskit import QuantumCircuit
 
-from noisekit import (ReadoutCalibration, extrapolate, fold_gates, group_qubitwise_commuting,
-                      measurement_circuit, pauli_expectation, pinned_calibration_circuits,
-                      readout_calibration_circuits, to_qasm)
-
+from .mitigation import (ReadoutCalibration, extrapolate_linear, fold_gates, group_qubitwise_commuting,
+                         measurement_circuit, pauli_expectation, pinned_calibration_circuits,
+                         readout_calibration_circuits, to_qasm)
 from .suite import Benchmark
 
 
@@ -40,7 +39,7 @@ def plan_job(bench: Benchmark, scales: Sequence[int] = (1, 3), calibration: str 
     """Build the circuit list for one benchmark.
 
     calibration: 'plain' (all-0/all-1, no two-qubit gates), 'pinned'
-    (noisekit.pinned_calibration_circuits: one CZ per edge, same interaction
+    (mitigation.pinned_calibration_circuits: one CZ per edge, same interaction
     graph as the payload) or 'none'.
     """
     scales = [int(s) for s in scales]
@@ -99,7 +98,7 @@ def evaluate(plan: JobPlan, counts: Sequence[Mapping[str, float]]) -> Dict:
             row = {"exact": plan.benchmark.exact[lab], "raw": raw_s[0], "rem": rem_s[0],
                    "raw_by_scale": raw_s, "rem_by_scale": rem_s}
             if len(plan.scales) >= 2:
-                z = extrapolate(plan.scales, [v for v, _ in rem_s], [e for _, e in rem_s], "linear", bound=None)
+                z = extrapolate_linear(plan.scales, [v for v, _ in rem_s], [e for _, e in rem_s])
                 row["zne"] = (z.value, z.stderr)
             rows[lab] = row
     methods = ["raw", "rem"] + (["zne"] if len(plan.scales) >= 2 else [])

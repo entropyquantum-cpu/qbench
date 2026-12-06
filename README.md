@@ -1,8 +1,9 @@
 # qbench
 
 A small benchmark suite with exact reference values, for scoring error mitigation on
-simulators and on IBM quantum hardware. Built on [noisekit](https://github.com/entropyquantum-cpu/noisekit)
-(measurement circuits, readout correction, folding, extrapolation, QASM export).
+simulators and on IBM quantum hardware. Standalone: it needs only numpy and qiskit (its own
+`qbench.mitigation` module does measurement circuits, readout correction, folding,
+extrapolation and QASM export).
 
 ## Why
 
@@ -15,7 +16,7 @@ Later lab projects (QAOA, Ising dynamics) use it to decide which mitigation to t
 ## Usage
 
 ```bash
-pip install "git+https://github.com/entropyquantum-cpu/qbench@v0.1.0"   # pulls noisekit 0.2.0
+pip install "git+https://github.com/entropyquantum-cpu/qbench@v0.2.0"   # numpy + qiskit only
 pip install qiskit-aer pytest                                            # to simulate / test
 ```
 
@@ -37,7 +38,7 @@ Benchmarks (`qbench.suite`):
   Ising model from |0...0>; all Z_i, Z_i Z_{i+1}, X_i with exact values for the Trotter
   circuit (cross-checked against a matrix-exponential product in the tests).
 
-`plan_job` calibration options: `plain` (all-0/all-1), `pinned` (noisekit's CZ-per-edge
+`plan_job` calibration options: `plain` (all-0/all-1), `pinned` (CZ-per-edge
 circuits sharing the payload's interaction graph, so a remote compiler is more likely to
 put them on the same qubits) or `none`. Measurement bases are grouped qubit-wise, so
 tfim6 needs only 2 bases x 2 scales + 2 calibration = 6 circuits.
@@ -78,11 +79,23 @@ What this shows, in simulation:
 - For tfim6 the observables are small (|value| <= 0.63) and their errors are near shot
   noise; 2-point ZNE (variance x2.5) did not help there.
 
-Hardware: none yet for qbench itself. The related ibm_kingston runs are in noisekit
-(experiments 19 and 20, GHZ6: raw MAE 0.171 -> 0.085 with plain calibration + 2-point ZNE).
-The first qbench hardware job is planned with noisekit's pinned calibration.
+Hardware: none yet for qbench itself. Earlier lab GHZ6 runs on ibm_kingston (lab experiments
+19 and 20) went from raw MAE 0.171 to 0.085 with plain calibration + 2-point ZNE, the same
+method qbench implements. The first qbench hardware job will compare plain and pinned calibration.
 
-Unit tests: 8 passed (`python -m pytest -q`, exact and noisy Aer simulation, no credentials).
+Unit tests: 17 passed (`python -m pytest -q`, exact and noisy Aer simulation, no credentials).
+
+## Changelog
+
+- 0.2.0: standalone. 0.1.x pinned a git dependency that is no longer publicly installable, so a
+  fresh `pip install` of qbench 0.1.x fails. The few pieces qbench needs now live in
+  `qbench.mitigation` (same behaviour; 8 new tests, including exact recovery of parities
+  under independent readout flips). Dependencies: numpy and qiskit.
+- 0.1.1 (never tagged): QASM export fix: the 0.1.0 exporter emitted the undefined
+  generic `u` gate. With 0.1.0, `JobPlan.qasm()` for the mirror and TFIM benchmarks
+  contained `u(...)` lines that strict QASM 2 parsers reject (GHZ was unaffected). New
+  test parses every plan's QASM with Qiskit's strict parser.
+- 0.1.0: GHZ, mirror and Trotterised-TFIM benchmarks, job planning, scoring.
 
 ## License
 
