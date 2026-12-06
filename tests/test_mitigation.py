@@ -49,6 +49,10 @@ def test_marginal_and_parity_conventions():
     assert pauli_expectation(counts, "ZZ")[0] == pytest.approx(-1.0)
     assert pauli_expectation(counts, "II") == (1.0, 0.0)
     assert parity_expectation({"0 1": 10}, [0])[0] == -1.0   # register spaces are removed
+    from qbench.mitigation import normalize_counts
+    assert normalize_counts({"1": 3, "01": 2}, 3) == {"001": 5}
+    with pytest.raises(ValueError):
+        normalize_counts({"0101": 1}, 3)
 
 
 def test_grouping_and_measurement_basis():

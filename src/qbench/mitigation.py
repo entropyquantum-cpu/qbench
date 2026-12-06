@@ -21,12 +21,19 @@ QASM_BASIS = ["u3", "rz", "rx", "ry", "h", "x", "s", "sdg", "cx", "cz", "id"]
 
 
 # ---------------------------------------------------------------- counts
-def normalize_counts(counts: Mapping[str, float]) -> Dict[str, float]:
-    """Plain '0'/'1' keys of equal length (spaces between registers removed)."""
+def normalize_counts(counts: Mapping[str, float], num_bits: int | None = None) -> Dict[str, float]:
+    """Plain '0'/'1' keys of equal length (spaces between registers removed).
+
+    Keys are left-padded with zeros to num_bits (default: the longest key).
+    """
     keys = [str(k).replace(" ", "") for k in counts]
     if not keys:
         raise ValueError("empty counts")
     n = max(len(k) for k in keys)
+    if num_bits is not None:
+        if num_bits < n:
+            raise ValueError("a count key is longer than num_bits={}".format(num_bits))
+        n = num_bits
     out: Dict[str, float] = {}
     for k, v in zip(keys, counts.values()):
         if set(k) - {"0", "1"}:
